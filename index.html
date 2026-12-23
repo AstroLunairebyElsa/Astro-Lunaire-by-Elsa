@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astro Lunaire by Elsa — Éphémérides, Agenda 2027 &amp; Outils Astro</title>
+  <meta name="description" content="Astrologie humaniste et prédictive par Elsa. Découvrez les Éphémérides 2027, Mon Agenda Astro 2027, les Astro Dashboards Love & Work et le canal Journaling Astro." />
+
+  <!-- Google Fonts : Anton (titres massifs), Great Vibes (calligraphie superposée), Plus Jakarta Sans (corps épuré) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Great+Vibes&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F5',
+            cream: '#E8DFD1',
+            creamSoft: '#F3EEE6',
+            ink: '#0A0A0A',
+            inkSoft: '#222222',
+            inkMuted: '#524E48',
+            borderSoft: '#E2DACD',
+          },
+          fontFamily: {
+            display: ['"Anton"', 'Impact', 'sans-serif'],
+            script: ['"Great Vibes"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #0A0A0A;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Fond Hero beige chaud #E8DFD1 avec auras pastel subtiles */
+    .hero-aura {
+      background:
+        radial-gradient(circle at 12% 20%, rgba(244, 167, 164, 0.35), transparent 46%),
+        radial-gradient(circle at 88% 18%, rgba(212, 181, 232, 0.38), transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(248, 220, 136, 0.32), transparent 52%),
+        #E8DFD1;
+    }
+
+    /* Dégradés pastel fidèles au feed Instagram Astro Lunaire */
+    .grad-coral { background: linear-gradient(180deg, #F4A7A4 0%, #F9D2CA 55%, #FDF4E3 100%); }
+    .grad-sun   { background: linear-gradient(180deg, #F8DC88 0%, #FBEBC0 55%, #FDFBF7 100%); }
+    .grad-lilac { background: linear-gradient(180deg, #D4B5E8 0%, #E8D5F4 55%, #FAF0FB 100%); }
+    .grad-mint  { background: linear-gradient(180deg, #BFE2B8 0%, #DCEFD7 55%, #F7FAF4 100%); }
+    .grad-beige { background: linear-gradient(180deg, #DDD6CE 0%, #ECE8E2 55%, #F8F6F2 100%); }
+    .grad-white { background: #FFFFFF; }
+
+    /* Effet de superposition calligraphique noire avec contour blanc */
+    .title-stack {
+      position: relative;
+      display: inline-block;
+      line-height: 0.92;
+    }
+    .title-script-overlay {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -32%) rotate(-2deg);
+      white-space: nowrap;
+      pointer-events: none;
+      color: #0A0A0A;
+      text-shadow:
+        -1.5px -1.5px 0 #FFFFFF,
+         1.5px -1.5px 0 #FFFFFF,
+        -1.5px  1.5px 0 #FFFFFF,
+         1.5px  1.5px 0 #FFFFFF,
+         0px    2px   6px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Cartes interactives */
+    .card-lift {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px -18px rgba(10, 10, 10, 0.2);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-pop {
+      animation: modalPop 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-ink selection:text-white">
+
+  <!-- ==================== NAVIGATION COLLANTE ==================== -->
+  <header class="sticky top-0 z-40 border-b border-borderSoft bg-paper/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
+      <!-- Logo -->
+      <a href="#accueil" class="flex items-center gap-3 focus:outline-none">
+        <img
+          src="Logo Astro Lunaire.png"
+          alt="Logo Astro Lunaire by Elsa"
+          class="h-11 w-11 rounded-full border border-borderSoft bg-cream object-cover shadow-sm"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <span class="hidden flex h-10 w-10 items-center justify-center rounded-full bg-cream font-display text-sm text-ink">AL</span>
+        <span class="relative inline-flex items-baseline">
+          <span class="font-display text-2xl tracking-wide text-ink">ASTRO LUNAIRE</span>
+          <span class="font-script ml-1.5 text-2xl leading-none text-ink">by Elsa</span>
+        </span>
+      </a>
+
+      <!-- Navigation Desktop -->
+      <nav class="hidden items-center gap-7 text-sm font-medium text-inkSoft md:flex" aria-label="Navigation principale">
+        <a href="#approche" class="transition hover:text-ink hover:underline underline-offset-4">Approche</a>
+        <a href="#produits" class="transition hover:text-ink hover:underline underline-offset-4">Produits</a>
+        <a href="#articles" class="transition hover:text-ink hover:underline underline-offset-4">Articles &amp; Guides</a>
+        <a href="#contact" class="transition hover:text-ink hover:underline underline-offset-4">Contact</a>
+        <a
+          href="https://www.instagram.com/astrolunairebyelsa/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+        >
+          Instagram
+        </a>
+      </nav>
+
+      <!-- Bouton Menu Mobile -->
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-borderSoft bg-white text-ink transition hover:border-ink md:hidden"
+        aria-label="Ouvrir le menu"
+        aria-expanded="false"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Menu Mobile Déroulant -->
+    <div id="mobileMenu" class="hidden border-t border-borderSoft bg-white md:hidden">
+      <nav class="flex flex-col space-y-1 px-5 py-4 text-sm font-medium text-inkSoft">
+        <a href="#approche" class="mobile-link rounded-xl px-3 py-2.5 transition hover:bg-creamSoft">Approche</a>
+        <a href="#produits" class="mobile-link rounded-xl px-3 py-2.5 transition hover:bg-creamSoft">Produits</a>
+        <a href="#articles" class="mobile-link rounded-xl px-3 py-2.5 transition hover:bg-creamSoft">Articles &amp; Guides</a>
+        <a href="#contact" class="mobile-link rounded-xl px-3 py-2.5 transition hover:bg-creamSoft">Contact</a>
+        <a
+          href="https://www.instagram.com/astrolunairebyelsa/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mobile-link mt-2 rounded-full bg-ink px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-white"
+        >
+          Instagram @astrolunairebyelsa
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="accueil" class="hero-aura border-b border-borderSoft">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-12 lg:py-28">
+        <!-- Texte Hero -->
+        <div class="text-center lg:col-span-7 lg:text-left">
+          <span class="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/80 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-inkSoft backdrop-blur-sm">
+            <span class="h-1.5 w-1.5 rounded-full bg-ink"></span>
+            Astrologie humaniste &amp; prédictive
+          </span>
+
+          <h1 class="mt-6 font-display text-5xl leading-[0.95] tracking-tight text-ink sm:text-6xl lg:text-7xl">
+            LIRE VOS CYCLES AVEC
+            <span class="font-script block pt-1 text-6xl font-normal tracking-normal text-ink sm:text-7xl lg:text-8xl" style="text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff;">
+              clarté &amp; discernement
+            </span>
+          </h1>
+
+          <p class="mx-auto mt-6 max-w-xl text-base leading-relaxed text-inkMuted sm:text-lg lg:mx-0">
+            Des éphémérides, des agendas et des tableaux de bord pensés pour comprendre le timing énergétique et accompagner votre réflexion — <strong class="font-semibold text-ink">sans jargon inutile</strong> ni promesses sensationnalistes.
+          </p>
+
+          <div class="mt-9 flex flex-col items-center gap-3.5 sm:flex-row sm:justify-center lg:justify-start">
+            <a
+              href="#produits"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-neutral-800 sm:w-auto"
+            >
+              Découvrir les outils
+              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+            <a
+              href="mailto:astrolunaire31@gmail.com"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-ink bg-white/70 px-7 py-3 text-sm font-semibold text-ink transition hover:bg-ink hover:text-white sm:w-auto"
+            >
+              Écrire à Elsa
+            </a>
+          </div>
+        </div>
+
+        <!-- Logo officiel mis en valeur -->
+        <div class="flex justify-center lg:col-span-5 lg:justify-end">
+          <div class="relative w-full max-w-sm overflow-hidden rounded-3xl border border-black/10 bg-cream p-3 shadow-xl">
+            <img
+              src="Logo Astro Lunaire.png"
+              alt="Astro Lunaire by Elsa — Logo officiel"
+              class="h-auto w-full rounded-2xl object-cover"
+              onerror="this.parentElement.classList.add('p-12','text-center'); this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            />
+            <div class="hidden py-10">
+              <p class="font-display text-5xl text-ink">ASTRO<br />LUNAIRE</p>
+              <p class="font-script text-4xl text-ink">by Elsa</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== L'APPROCHE ==================== -->
+    <section id="approche" class="border-b border-borderSoft bg-white py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8">
+        <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-inkMuted">L’Approche</p>
+            <h2 class="mt-1 font-display text-4xl tracking-tight text-ink sm:text-5xl">
+              UNE BOUSSOLE LUCIDE
+            </h2>
+          </div>
+          <p class="max-w-md text-sm leading-relaxed text-inkMuted">
+            L’astrologie comme grille de lecture temporelle : poser les bonnes questions au bon moment, en toute autonomie.
+          </p>
+        </div>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          <article class="rounded-2xl border border-borderSoft bg-creamSoft p-7 sm:p-8">
+            <span class="font-display text-3xl text-ink/40">01</span>
+            <h3 class="mt-3 font-display text-2xl tracking-wide text-ink">LECTURE DES CYCLES</h3>
+            <p class="mt-3 text-sm leading-relaxed text-inkMuted">
+              Mettre en perspective les transits lents, les lunaisons et les retours planétaires pour comprendre ce qui s’ouvre, ce qui se transforme et ce qui se clôt.
+            </p>
+          </article>
+
+          <article class="rounded-2xl border border-borderSoft bg-creamSoft p-7 sm:p-8">
+            <span class="font-display text-3xl text-ink/40">02</span>
+            <h3 class="mt-3 font-display text-2xl tracking-wide text-ink">SANS JARGON</h3>
+            <p class="mt-3 text-sm leading-relaxed text-inkMuted">
+              Des textes clairs, structurés et directement compréhensibles. Pas besoin d’être astrologue pour s’approprier ses éphémérides ou son tableau de bord.
+            </p>
+          </article>
+
+          <article class="rounded-2xl border border-borderSoft bg-creamSoft p-7 sm:p-8">
+            <span class="font-display text-3xl text-ink/40">03</span>
+            <h3 class="mt-3 font-display text-2xl tracking-wide text-ink">TIMING &amp; RÉFLEXION</h3>
+            <p class="mt-3 text-sm leading-relaxed text-inkMuted">
+              Privilégier le discernement et l’autonomie plutôt que les promesses figées. Chaque support est conçu pour accompagner votre propre regard.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LES PRODUITS & OUTILS (5 PRODUITS RÉELS) ==================== -->
+    <section id="produits" class="border-b border-borderSoft bg-paper py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8">
+        <div class="mb-12 max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-inkMuted">Catalogue officiel</p>
+          <h2 class="mt-1 font-display text-4xl tracking-tight text-ink sm:text-5xl">
+            LES PRODUITS &amp; OUTILS
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed text-inkMuted sm:text-base">
+            Retrouvez l’ensemble des supports Astro Lunaire by Elsa disponibles dès maintenant.
+          </p>
+        </div>
+
+        <div class="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+          <!-- 1. Éphémérides 2027 -->
+          <article class="card-lift flex flex-col overflow-hidden rounded-3xl border border-borderSoft bg-white shadow-sm">
+            <div class="relative aspect-[4/5] w-full overflow-hidden bg-creamSoft">
+              <img
+                src="UNE Couverture  2027.png"
+                alt="Couverture Éphémérides 2027 par Astro Lunaire by Elsa"
+                class="h-full w-full object-cover object-center transition duration-500 hover:scale-[1.03]"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              />
+              <div class="hidden flex h-full w-full items-center justify-center p-6 text-center font-display text-2xl text-ink">ÉPHÉMÉRIDES 2027</div>
+              <span class="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+                Amazon • 2027
+              </span>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <h3 class="font-display text-2xl tracking-wide text-ink">ÉPHÉMÉRIDES 2027</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-inkMuted">
+                  Toutes les positions planétaires, lunaisons et mouvements clés de l’année 2027 réunis dans un ouvrage clair et facile à consulter au quotidien.
+                </p>
+              </div>
+              <a
+                href="http://www.amazon.fr/dp/B0HF9WZTD5"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+              >
+                Commander sur Amazon →
+              </a>
+            </div>
+          </article>
+
+          <!-- 2. Mon Agenda Astro 2027 -->
+          <article class="card-lift flex flex-col overflow-hidden rounded-3xl border border-borderSoft bg-white shadow-sm">
+            <div class="relative aspect-[4/5] w-full overflow-hidden bg-neutral-200">
+              <img
+                src="UNE Couverture  2027 (1).png"
+                alt="Couverture Mon Agenda Astro 2027 par Astro Lunaire by Elsa"
+                class="h-full w-full object-cover object-center transition duration-500 hover:scale-[1.03]"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              />
+              <div class="hidden flex h-full w-full items-center justify-center p-6 text-center font-display text-2xl text-ink">MON AGENDA ASTRO 2027</div>
+              <span class="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+                Amazon • 2027
+              </span>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <h3 class="font-display text-2xl tracking-wide text-ink">MON AGENDA ASTRO 2027</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-inkMuted">
+                  52 conseils hebdomadaires axés sur les énergies du moment, des bilans mensuels pour faire le point et un guide pratique des rétrogradations de Mercure.
+                </p>
+              </div>
+              <a
+                href="http://www.amazon.fr/dp/B0HH6KPXLD"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+              >
+                Commander sur Amazon →
+              </a>
+            </div>
+          </article>
+
+          <!-- 3. Journaling Astro -->
+          <article class="card-lift flex flex-col overflow-hidden rounded-3xl border border-borderSoft bg-white shadow-sm">
+            <div class="relative aspect-[4/5] w-full overflow-hidden bg-cream">
+              <img
+                src="Logo Journaling astro.png"
+                alt="Visuel Journaling Astro par Astro Lunaire by Elsa"
+                class="h-full w-full object-cover object-center transition duration-500 hover:scale-[1.03]"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              />
+              <div class="hidden flex h-full w-full items-center justify-center p-6 text-center font-display text-2xl text-ink">JOURNALING ASTRO</div>
+              <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink shadow-sm">
+                Telegram • Abonnement
+              </span>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <h3 class="font-display text-2xl tracking-wide text-ink">JOURNALING ASTRO</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-inkMuted">
+                  Un canal Telegram dédié au suivi cyclique et à l’introspection lunaison après lunaison, avec des pistes d’écriture concrètes pour rester aligné.
+                </p>
+              </div>
+              <a
+                href="https://subhere.net/f2d58ffa-3008-41f7-8a46-5e98b6a52318"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+              >
+                Rejoindre le canal →
+              </a>
+            </div>
+          </article>
+
+          <!-- 4. Astro Dashboard Love -->
+          <article class="card-lift flex flex-col overflow-hidden rounded-3xl border border-borderSoft bg-white shadow-sm md:col-span-1 lg:col-span-1">
+            <div class="relative aspect-square w-full overflow-hidden bg-creamSoft">
+              <img
+                src="Astro Dashboard love.png"
+                alt="Visuel Astro Dashboard Love"
+                class="h-full w-full object-cover object-center transition duration-500 hover:scale-[1.03]"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              />
+              <div class="hidden flex h-full w-full items-center justify-center p-6 text-center font-display text-2xl text-ink">ASTRO DASHBOARD LOVE</div>
+              <span class="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink shadow-sm">
+                Tally • Vie affective
+              </span>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <h3 class="font-display text-2xl tracking-wide text-ink">ASTRO DASHBOARD LOVE</h3>
+                <p class="mt-2.5 text-sm leading-relaxed text-inkMuted">
+                  Identifier vos tendances amoureuses, les périodes propices aux rencontres et aux officialisations grâce à un tableau de bord clair et personnalisé.
+                </p>
+              </div>
+              <a
+                href="https://tally.so/r/J9e9Qz"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+              >
+                Accéder au Dashboard Love →
+              </a>
+            </div>
+          </article>
+
+          <!-- 5. Astro Dashboard Work -->
+          <article class="card-lift flex flex-col overflow-hidden rounded-3xl border border-borderSoft bg-white shadow-sm md:col-span-1 lg:col-span-2">
+            <div class="relative aspect-[16/9] w-full overflow-hidden bg-white border-b border-borderSoft">
+              <img
+                src="Bannière Astro Dashboard.png"
+                alt="Bannière Astro Dashboard Work"
+                class="h-full w-full object-contain object-center p-4 transition duration-500 hover:scale-[1.02]"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              />
+              <div class="hidden flex h-full w-full items-center justify-center p-6 text-center font-display text-2xl text-ink">ASTRO DASHBOARD WORK</div>
+              <span class="absolute left-4 top-4 rounded-full bg-ink px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+                Tally • Carrière &amp; Projets
+              </span>
+            </div>
+            <div class="flex flex-1 flex-col justify-between p-6 sm:p-7">
+              <div>
+                <h3 class="font-display text-2xl tracking-wide text-ink sm:text-3xl">ASTRO DASHBOARD WORK</h3>
+                <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-inkMuted">
+                  Suivez vos cycles professionnels et vos transits clés dans une interface épurée pour mieux structurer vos projets, vos lancements et vos décisions stratégiques.
+                </p>
+              </div>
+              <div class="mt-6">
+                <a
+                  href="https://tally.so/r/1AO69M"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-7 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800 sm:w-auto"
+                >
+                  Accéder au Dashboard Work →
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ARTICLES & ÉPHÉMÉRIDES (FEED PASTEL INTERACTIF) ==================== -->
+    <section id="articles" class="bg-white py-16 sm:py-24">
+      <div class="mx-auto max-w-6xl px-5 sm:px-8">
+        <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-inkMuted">@astrolunairebyelsa</p>
+            <h2 class="mt-1 font-display text-4xl tracking-tight text-ink sm:text-5xl">
+              ARTICLES &amp; ÉPHÉMÉRIDES
+            </h2>
+          </div>
+
+          <!-- Filtres -->
+          <div class="flex flex-wrap gap-2" id="feedFilters" role="tablist" aria-label="Filtrer les cartes">
+            <button type="button" data-filter="all" class="filter-btn rounded-full border border-ink bg-ink px-4 py-1.5 text-xs font-semibold text-white transition">
+              Tous
+            </button>
+            <button type="button" data-filter="Éphémérides" class="filter-btn rounded-full border border-borderSoft bg-paper px-4 py-1.5 text-xs font-medium text-inkSoft transition hover:border-ink">
+              Éphémérides
+            </button>
+            <button type="button" data-filter="Nouvelle Lune" class="filter-btn rounded-full border border-borderSoft bg-paper px-4 py-1.5 text-xs font-medium text-inkSoft transition hover:border-ink">
+              Nouvelle Lune
+            </button>
+            <button type="button" data-filter="Pleine Lune" class="filter-btn rounded-full border border-borderSoft bg-paper px-4 py-1.5 text-xs font-medium text-inkSoft transition hover:border-ink">
+              Pleine Lune
+            </button>
+          </div>
+        </div>
+
+        <div id="feedGrid" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- Injecté dynamiquement en JavaScript -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer id="contact" class="border-t border-borderSoft bg-creamSoft py-16">
+    <div class="mx-auto max-w-6xl px-5 sm:px-8">
+      <div class="grid gap-12 md:grid-cols-12">
+        <!-- Marque -->
+        <div class="md:col-span-5">
+          <div class="flex items-center gap-3">
+            <img
+              src="Logo Astro Lunaire.png"
+              alt="Logo Astro Lunaire by Elsa"
+              class="h-14 w-14 rounded-full border border-borderSoft bg-cream object-cover"
+              onerror="this.style.display='none';"
+            />
+            <div>
+              <p class="font-display text-2xl tracking-wide text-ink">ASTRO LUNAIRE</p>
+              <p class="font-script -mt-1 text-2xl text-ink">by Elsa</p>
+            </div>
+          </div>
+          <p class="mt-4 max-w-sm text-sm leading-relaxed text-inkMuted">
+            Astrologie humaniste et prédictive. Pour suivre les lunaisons, les transits et accéder directement aux outils numériques et éditions 2027.
+          </p>
+        </div>
+
+        <!-- Produits -->
+        <div class="md:col-span-4">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-ink">Les Produits</h3>
+          <ul class="mt-4 space-y-2.5 text-sm text-inkMuted">
+            <li><a href="http://www.amazon.fr/dp/B0HF9WZTD5" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink hover:underline">Éphémérides 2027 (Amazon)</a></li>
+            <li><a href="http://www.amazon.fr/dp/B0HH6KPXLD" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink hover:underline">Mon Agenda Astro 2027 (Amazon)</a></li>
+            <li><a href="https://tally.so/r/J9e9Qz" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink hover:underline">Astro Dashboard Love (Tally)</a></li>
+            <li><a href="https://tally.so/r/1AO69M" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink hover:underline">Astro Dashboard Work (Tally)</a></li>
+            <li><a href="https://subhere.net/f2d58ffa-3008-41f7-8a46-5e98b6a52318" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink hover:underline">Journaling Astro (Telegram)</a></li>
+          </ul>
+        </div>
+
+        <!-- Réseaux & Contact -->
+        <div class="md:col-span-3">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-ink">Me retrouver</h3>
+          <ul class="mt-4 space-y-2.5 text-sm text-inkMuted">
+            <li><a href="https://www.instagram.com/astrolunairebyelsa/" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink hover:underline">Instagram</a></li>
+            <li><a href="https://www.facebook.com/AstrolunairebyElsa/" target="_blank" rel="noopener noreferrer" class="transition hover:text-ink hover:underline">Facebook</a></li>
+            <li><a href="mailto:astrolunaire31@gmail.com" class="transition hover:text-ink hover:underline">astrolunaire31@gmail.com</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-borderSoft pt-6 text-xs text-inkMuted sm:flex-row">
+        <p>© 2026 Astro Lunaire by Elsa. Tous droits réservés.</p>
+        <p>Fait avec clarté &amp; discernement.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALE APERÇU CARTE ==================== -->
+  <div id="cardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalCardSurface" class="modal-pop relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-black/15 p-7 shadow-2xl sm:p-9">
+      <button
+        id="closeModalBtn"
+        type="button"
+        class="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-ink transition hover:bg-ink hover:text-white"
+        aria-label="Fermer"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="px-4 text-center">
+        <div class="title-stack">
+          <h3 id="modalTitle" class="font-display text-5xl tracking-tight text-ink"></h3>
+          <span id="modalScript" class="title-script-overlay font-script text-4xl"></span>
+        </div>
+        <p id="modalDate" class="mt-5 text-sm font-bold text-ink"></p>
+        <p id="modalSubtitle" class="text-sm font-semibold italic text-inkSoft"></p>
+      </div>
+
+      <p id="modalBody" class="mt-6 text-center text-sm leading-relaxed text-inkSoft"></p>
+
+      <div class="mt-8 flex flex-col items-center gap-3 border-t border-black/10 pt-5">
+        <a
+          href="https://www.instagram.com/astrolunairebyelsa/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-neutral-800"
+        >
+          Voir signe par signe sur Instagram →
+        </a>
+        <span class="text-[11px] font-medium text-inkMuted">@astrolunairebyelsa</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const FEED_CARDS = [
+      {
+        id: 'mars-lion',
+        category: 'Éphémérides',
+        gradClass: 'grad-coral',
+        title: 'ÉPHÉMÉRIDES',
+        script: 'astro',
+        date: '28 sept au 24 novembre 2026',
+        subtitle: 'Mars en Lion',
+        summary: 'Affirmation de soi - courage - conquête - ambition - créativité - leadership - désir de reconnaissance - volonté de s’imposer - intensité - rapports de force - ego - confrontation - paroles tranchantes - tensions relationnelles - passion - séduction - impulsivité - transformation - dépassement de soi - inspiration - audace - prise de risques - expansion'
+      },
+      {
+        id: 'pleine-lune-26-sept',
+        category: 'Pleine Lune',
+        gradClass: 'grad-white',
+        title: 'PLEINE',
+        script: 'lune',
+        date: '26 septembre 2026',
+        subtitle: '♈︎ Bélier',
+        summary: 'Affirmation de soi - choix personnels - relations - limites - responsabilité - besoin d’indépendance - prise de décision - fin d’une situation - vérité émotionnelle - intuition - confusion à dissiper - courage - nouveau départ - libération - transformation - changement de perspective - maturité - passage à l’action'
+      },
+      {
+        id: 'soleil-balance',
+        category: 'Éphémérides',
+        gradClass: 'grad-sun',
+        title: 'ÉPHÉMÉRIDES',
+        script: 'astro',
+        date: '23 septembre au 22 octobre 2026',
+        subtitle: 'Soleil en Balance',
+        summary: 'Équilibre - relations - diplomatie - négociation - coopération - justice - choix - engagement - séduction - harmonie - contrats - associations - affirmation de soi dans la relation - limites - maturité relationnelle - transformation des rapports de force - ne pas confondre paix et évitement'
+      },
+      {
+        id: 'nouvelle-lune-11-sept',
+        category: 'Nouvelle Lune',
+        gradClass: 'grad-beige',
+        title: 'Nouvelle',
+        script: 'lune',
+        date: '11 septembre 2026',
+        subtitle: '● ♍︎ Vierge',
+        summary: 'Réorganisation - finances - ressources - valeur personnelle - pragmatisme - tri - efficacité - nouvelles habitudes - autonomie - concrétisation - discernement - décisions - communication stratégique - nouvelles idées - clarification - intuition à vérifier - travailler en coulisses - régler une situation ancienne'
+      },
+      {
+        id: 'venus-scorpion',
+        category: 'Éphémérides',
+        gradClass: 'grad-lilac',
+        title: 'ÉPHÉMÉRIDES',
+        script: 'astro',
+        date: '10 sept 26 au 7 jan 2027',
+        subtitle: 'Vénus en Scorpion • RX du 3 oct au 14 nov',
+        summary: 'Intensité affective - magnétisme - passion - désir - attachement - transformation - finances partagées - profondeur. Avec la rétrogradation, ce transit devient introspectif : on revient sur d’anciens sentiments, relations ou choix financiers afin de comprendre ce qui nous lie encore.'
+      },
+      {
+        id: 'mercure-balance',
+        category: 'Éphémérides',
+        gradClass: 'grad-mint',
+        title: 'ÉPHÉMÉRIDES',
+        script: 'astro',
+        date: '10 au 29 septembre 2026',
+        subtitle: 'Mercure en Balance',
+        summary: 'Dialogue - négociation - diplomatie - compromis - écoute - contrats - relations - décisions - justice - communication sociale - ouverture d’esprit - prises de conscience - clarification - recherche d’accords - faire émerger des solutions nouvelles'
+      }
+    ];
+
+    const feedGrid = document.getElementById('feedGrid');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const cardModal = document.getElementById('cardModal');
+    const modalCardSurface = document.getElementById('modalCardSurface');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalScript = document.getElementById('modalScript');
+    const modalDate = document.getElementById('modalDate');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const modalBody = document.getElementById('modalBody');
+
+    function renderFeed(filter = 'all') {
+      const items = filter === 'all'
+        ? FEED_CARDS
+        : FEED_CARDS.filter((c) => c.category === filter);
+
+      feedGrid.innerHTML = items.map((card) => `
+        <article
+          data-card-id="${card.id}"
+          class="card-lift ${card.gradClass} flex min-h-[360px] cursor-pointer flex-col justify-between rounded-2xl border border-black/10 p-6 sm:p-7"
+          tabindex="0"
+          role="button"
+          aria-label="Ouvrir ${card.title} ${card.script} — ${card.subtitle}"
+        >
+          <div class="text-center">
+            <div class="title-stack">
+              <h3 class="font-display text-5xl tracking-tight text-ink sm:text-[3.1rem]">
+                ${card.title}
+              </h3>
+              <span class="title-script-overlay font-script text-[2.5rem] sm:text-[2.8rem]">
+                ${card.script}
+              </span>
+            </div>
+            <p class="mt-4 text-sm font-bold text-ink">${card.date}</p>
+            <p class="text-sm font-semibold italic text-inkSoft">${card.subtitle}</p>
+            <p class="mt-4 text-[13px] leading-relaxed text-inkSoft">
+              ${card.summary}
+            </p>
+          </div>
+          <div class="mt-6 flex items-end justify-between border-t border-black/10 pt-3.5 text-xs">
+            <span class="font-medium text-inkMuted">@astrolunairebyelsa</span>
+            <span class="font-bold text-ink">Signe par signe →</span>
+          </div>
+        </article>
+      `).join('');
+
+      feedGrid.querySelectorAll('article').forEach((el) => {
+        el.addEventListener('click', () => openModal(el.dataset.cardId));
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openModal(el.dataset.cardId);
+          }
+        });
+      });
+    }
+
+    function openModal(id) {
+      const card = FEED_CARDS.find((c) => c.id === id);
+      if (!card) return;
+
+      modalCardSurface.className = `modal-pop relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-black/15 p-7 shadow-2xl sm:p-9 ${card.gradClass}`;
+      modalTitle.textContent = card.title;
+      modalScript.textContent = card.script;
+      modalDate.textContent = card.date;
+      modalSubtitle.textContent = card.subtitle;
+      modalBody.textContent = card.summary;
+
+      cardModal.classList.remove('hidden');
+      cardModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal() {
+      cardModal.classList.add('hidden');
+      cardModal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => {
+          b.classList.remove('bg-ink', 'border-ink', 'text-white', 'font-semibold');
+          b.classList.add('bg-paper', 'border-borderSoft', 'text-inkSoft', 'font-medium');
+        });
+        btn.classList.add('bg-ink', 'border-ink', 'text-white', 'font-semibold');
+        btn.classList.remove('bg-paper', 'border-borderSoft', 'text-inkSoft', 'font-medium');
+        renderFeed(btn.dataset.filter);
+      });
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    cardModal.addEventListener('click', (e) => {
+      if (e.target === cardModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !cardModal.classList.contains('hidden')) closeModal();
+    });
+
+    // Menu mobile
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+      const hidden = mobileMenu.classList.toggle('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', String(!hidden));
+    });
+    document.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Initialisation
+    renderFeed('all');
+  </script>
+</body>
+</html>
